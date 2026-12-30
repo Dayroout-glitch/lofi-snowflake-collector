@@ -2,150 +2,377 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lofi Snowflake Collector – CLAY Hackathon III</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Lofi Runner – CLAY Hackathon III</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 50%, #0d2137 100%);
-      color: #e0f2fe;
-      min-height: 100vh;
+      background: linear-gradient(#0a1628, #1a3a5c);
+      color: white;
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+      height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      user-select: none;
+      touch-action: none;
     }
-    .container {
-      text-align: center;
-      padding: 20px;
-      max-width: 500px;
+    #gameCanvas {
+      background: linear-gradient(#0f2744, #1e4d7b);
+      border: 3px solid #38bdf8;
+      border-radius: 12px;
+      max-width: 100%;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
     }
-    h1 {
-      font-size: 1.8rem;
-      margin-bottom: 8px;
-      text-shadow: 0 0 20px #38bdf8;
-    }
-    .subtitle {
-      font-size: 0.95rem;
-      opacity: 0.8;
-      margin-bottom: 30px;
-    }
-    .yeti {
-      font-size: 120px;
-      cursor: pointer;
-      transition: transform 0.1s;
-      filter: drop-shadow(0 0 25px #7dd3fc);
-      line-height: 1;
-      margin: 20px 0;
-    }
-    .yeti:active {
-      transform: scale(0.92);
-    }
-    .score-box {
-      background: rgba(14, 165, 233, 0.15);
-      border: 2px solid #38bdf8;
-      border-radius: 16px;
-      padding: 16px 30px;
-      margin: 20px 0;
-      font-size: 1.4rem;
-      font-weight: 600;
-    }
-    .score-label {
-      font-size: 0.85rem;
-      opacity: 0.7;
-      margin-bottom: 4px;
-    }
-    .high-score {
-      font-size: 0.95rem;
-      margin-top: 8px;
-      opacity: 0.85;
-    }
-    .instructions {
-      margin-top: 25px;
-      font-size: 0.95rem;
-      opacity: 0.75;
-      line-height: 1.5;
-    }
-    .footer {
-      margin-top: 40px;
-      font-size: 0.8rem;
-      opacity: 0.6;
-    }
-    .footer a {
-      color: #7dd3fc;
-      text-decoration: none;
-    }
-    .snowflake {
+    #ui {
       position: absolute;
-      font-size: 24px;
+      top: 20px;
+      width: 100%;
+      text-align: center;
       pointer-events: none;
-      animation: fall 1.2s ease-out forwards;
+      z-index: 10;
     }
-    @keyframes fall {
-      0% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(120px) scale(0.3); opacity: 0; }
+    #score {
+      font-size: 28px;
+      font-weight: bold;
+      text-shadow: 0 0 10px #38bdf8;
+    }
+    #gameOver {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.85);
+      padding: 30px 40px;
+      border-radius: 20px;
+      text-align: center;
+      border: 2px solid #38bdf8;
+      z-index: 20;
+    }
+    #gameOver h2 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      color: #7dd3fc;
+    }
+    #finalScore {
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #0ea5e9;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:active { transform: scale(0.95); }
+    .title {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.7;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Lofi Snowflake Collector</h1>
-    <p class="subtitle">CLAY Hackathon III • Free Entry</p>
+  <div class="title">Lofi Runner • CLAY Hackathon III Free Entry</div>
+  <div id="ui">
+    <div id="score">Score: 0</div>
+  </div>
 
-    <div class="yeti" id="yeti" title="Click me!">🧊</div>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
 
-    <div class="score-box">
-      <div class="score-label">Snowflakes Collected</div>
-      <div id="score">0</div>
-      <div class="high-score">Best: <span id="highScore">0</span></div>
-    </div>
-
-    <p class="instructions">
-      Click the Yeti to collect snowflakes!<br>
-      Built for the Lofi community on Sui ❄️
-    </p>
-
-    <div class="footer">
-      Free entry submission for<br>
-      <strong>CLAY Hackathon III</strong> by Lofi the Yeti
-    </div>
+  <div id="gameOver">
+    <h2>Frozen!</h2>
+    <div id="finalScore">Score: 0</div>
+    <button onclick="restartGame()">Play Again</button>
   </div>
 
   <script>
-    let score = 0;
-    let highScore = localStorage.getItem('lofiHighScore') || 0;
-    document.getElementById('highScore').textContent = highScore;
-
-    const yeti = document.getElementById('yeti');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
     const scoreEl = document.getElementById('score');
+    const gameOverScreen = document.getElementById('gameOver');
+    const finalScoreEl = document.getElementById('finalScore');
 
-    yeti.addEventListener('click', (e) => {
-      score++;
-      scoreEl.textContent = score;
+    function resize() {
+      const maxWidth = Math.min(400, window.innerWidth - 20);
+      const scale = maxWidth / 400;
+      canvas.style.width = maxWidth + 'px';
+      canvas.style.height = (600 * scale) + 'px';
+    }
+    resize();
+    window.addEventListener('resize', resize);
 
-      if (score > highScore) {
-        highScore = score;
-        document.getElementById('highScore').textContent = highScore;
-        localStorage.setItem('lofiHighScore', highScore);
+    let score = 0;
+    let gameRunning = true;
+    let player = { x: 175, y: 480, width: 55, height: 70, speed: 7 };
+    let obstacles = [];
+    let snowflakes = [];
+    let particles = [];          // Background snow particles
+    let keys = {};
+    let lastObstacle = 0;
+    let lastSnowflake = 0;
+    let difficulty = 1;
+    let touchX = null;
+
+    // Create initial snow particles
+    for (let i = 0; i < 70; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2.5 + 1,
+        speed: Math.random() * 1.2 + 0.4,
+        drift: (Math.random() - 0.5) * 0.6
+      });
+    }
+
+    window.addEventListener('keydown', e => keys[e.key] = true);
+    window.addEventListener('keyup', e => keys[e.key] = false);
+
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      touchX = e.touches[0].clientX;
+    });
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      touchX = e.touches[0].clientX;
+    });
+    canvas.addEventListener('touchend', () => touchX = null);
+
+    // ===== DRAW WHITE YETI =====
+    function drawYeti(x, y) {
+      // Body
+      ctx.fillStyle = '#f0f9ff';
+      ctx.beginPath();
+      ctx.ellipse(x + 27, y + 45, 26, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head
+      ctx.beginPath();
+      ctx.ellipse(x + 27, y + 18, 22, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ears
+      ctx.beginPath();
+      ctx.ellipse(x + 10, y + 8, 8, 10, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(x + 44, y + 8, 8, 10, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = '#1e3a5f';
+      ctx.beginPath();
+      ctx.arc(x + 20, y + 16, 4, 0, Math.PI * 2);
+      ctx.arc(x + 34, y + 16, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Smile
+      ctx.strokeStyle = '#1e3a5f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x + 27, y + 22, 8, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      // Arms
+      ctx.fillStyle = '#f0f9ff';
+      ctx.beginPath();
+      ctx.ellipse(x + 5, y + 40, 10, 16, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(x + 49, y + 40, 10, 16, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Feet
+      ctx.beginPath();
+      ctx.ellipse(x + 16, y + 70, 11, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 38, y + 70, 11, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // ===== DRAW SPIKY BLOCK =====
+    function drawSpikyBlock(x, y, w, h) {
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillRect(x, y + 12, w, h - 12);
+
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(x + 4, y + 16, w - 8, h - 20);
+
+      // Spikes
+      ctx.fillStyle = '#a5f3fc';
+      const spikes = 5;
+      const spikeW = w / spikes;
+      for (let i = 0; i < spikes; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x + i * spikeW, y + 12);
+        ctx.lineTo(x + i * spikeW + spikeW / 2, y);
+        ctx.lineTo(x + (i + 1) * spikeW, y + 12);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function spawnObstacle() {
+      const width = 45 + Math.random() * 35;
+      obstacles.push({
+        x: Math.random() * (canvas.width - width),
+        y: -70,
+        width: width,
+        height: 50,
+        speed: 3.2 + difficulty * 0.9
+      });
+    }
+
+    function spawnSnowflake() {
+      snowflakes.push({
+        x: Math.random() * (canvas.width - 30),
+        y: -30,
+        size: 22,
+        speed: 2 + Math.random() * 2.5
+      });
+    }
+
+    function update() {
+      if (!gameRunning) return;
+
+      // Move player
+      if (keys['ArrowLeft'] || keys['a'] || keys['A']) player.x -= player.speed;
+      if (keys['ArrowRight'] || keys['d'] || keys['D']) player.x += player.speed;
+
+      if (touchX !== null) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const targetX = (touchX - rect.left) * scaleX - player.width / 2;
+        player.x += (targetX - player.x) * 0.25;
       }
 
-      // Create floating snowflake
-      const flake = document.createElement('div');
-      flake.className = 'snowflake';
-      flake.textContent = '❄️';
-      flake.style.left = (e.clientX - 12) + 'px';
-      flake.style.top = (e.clientY - 12) + 'px';
-      document.body.appendChild(flake);
+      player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
 
-      setTimeout(() => flake.remove(), 1200);
-    });
+      // Spawn obstacles & collectibles
+      if (Date.now() - lastObstacle > 850 - difficulty * 40) {
+        spawnObstacle();
+        lastObstacle = Date.now();
+      }
+      if (Date.now() - lastSnowflake > 1400) {
+        spawnSnowflake();
+        lastSnowflake = Date.now();
+      }
+
+      // Update obstacles
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        obstacles[i].y += obstacles[i].speed;
+        if (obstacles[i].y > canvas.height) {
+          obstacles.splice(i, 1);
+          score += 8;
+        } else if (collision(player, obstacles[i])) {
+          endGame();
+        }
+      }
+
+      // Update collectible snowflakes
+      for (let i = snowflakes.length - 1; i >= 0; i--) {
+        snowflakes[i].y += snowflakes[i].speed;
+        if (snowflakes[i].y > canvas.height) {
+          snowflakes.splice(i, 1);
+        } else if (collision(player, {
+          x: snowflakes[i].x,
+          y: snowflakes[i].y,
+          width: snowflakes[i].size,
+          height: snowflakes[i].size
+        })) {
+          score += 25;
+          snowflakes.splice(i, 1);
+        }
+      }
+
+      // Update background snow particles
+      particles.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+
+        if (p.y > canvas.height) {
+          p.y = -5;
+          p.x = Math.random() * canvas.width;
+        }
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+      });
+
+      difficulty = 1 + score / 180;
+      scoreEl.textContent = 'Score: ' + Math.floor(score);
+      score += 0.12;
+    }
+
+    function collision(a, b) {
+      return a.x < b.x + b.width &&
+             a.x + a.width > b.x &&
+             a.y < b.y + b.height &&
+             a.y + a.height > b.y;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw background snow particles first (behind everything)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw Yeti
+      drawYeti(player.x, player.y);
+
+      // Draw spiky blocks
+      obstacles.forEach(obs => {
+        drawSpikyBlock(obs.x, obs.y, obs.width, obs.height);
+      });
+
+      // Draw collectible snowflakes
+      snowflakes.forEach(s => {
+        ctx.font = '26px Arial';
+        ctx.fillText('❄️', s.x, s.y + 22);
+      });
+    }
+
+    function endGame() {
+      gameRunning = false;
+      finalScoreEl.textContent = 'Score: ' + Math.floor(score);
+      gameOverScreen.style.display = 'block';
+    }
+
+    function restartGame() {
+      score = 0;
+      obstacles = [];
+      snowflakes = [];
+      player.x = 175;
+      difficulty = 1;
+      gameRunning = true;
+      gameOverScreen.style.display = 'none';
+      lastObstacle = Date.now();
+      lastSnowflake = Date.now();
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    lastObstacle = Date.now();
+    lastSnowflake = Date.now();
+    gameLoop();
   </script>
 </body>
 </html>
