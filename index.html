@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lofi Snowflake Collector – CLAY Hackathon III</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 50%, #0d2137 100%);
+      color: #e0f2fe;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .container {
+      text-align: center;
+      padding: 20px;
+      max-width: 500px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px #38bdf8;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.8;
+      margin-bottom: 30px;
+    }
+    .yeti {
+      font-size: 120px;
+      cursor: pointer;
+      transition: transform 0.1s;
+      filter: drop-shadow(0 0 25px #7dd3fc);
+      line-height: 1;
+      margin: 20px 0;
+    }
+    .yeti:active {
+      transform: scale(0.92);
+    }
+    .score-box {
+      background: rgba(14, 165, 233, 0.15);
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px 30px;
+      margin: 20px 0;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .score-label {
+      font-size: 0.85rem;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+    .high-score {
+      font-size: 0.95rem;
+      margin-top: 8px;
+      opacity: 0.85;
+    }
+    .instructions {
+      margin-top: 25px;
+      font-size: 0.95rem;
+      opacity: 0.75;
+      line-height: 1.5;
+    }
+    .footer {
+      margin-top: 40px;
+      font-size: 0.8rem;
+      opacity: 0.6;
+    }
+    .footer a {
+      color: #7dd3fc;
+      text-decoration: none;
+    }
+    .snowflake {
+      position: absolute;
+      font-size: 24px;
+      pointer-events: none;
+      animation: fall 1.2s ease-out forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(120px) scale(0.3); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lofi Snowflake Collector</h1>
+    <p class="subtitle">CLAY Hackathon III • Free Entry</p>
+
+    <div class="yeti" id="yeti" title="Click me!">🧊</div>
+
+    <div class="score-box">
+      <div class="score-label">Snowflakes Collected</div>
+      <div id="score">0</div>
+      <div class="high-score">Best: <span id="highScore">0</span></div>
+    </div>
+
+    <p class="instructions">
+      Click the Yeti to collect snowflakes!<br>
+      Built for the Lofi community on Sui ❄️
+    </p>
+
+    <div class="footer">
+      Free entry submission for<br>
+      <strong>CLAY Hackathon III</strong> by Lofi the Yeti
+    </div>
+  </div>
+
+  <script>
+    let score = 0;
+    let highScore = localStorage.getItem('lofiHighScore') || 0;
+    document.getElementById('highScore').textContent = highScore;
+
+    const yeti = document.getElementById('yeti');
+    const scoreEl = document.getElementById('score');
+
+    yeti.addEventListener('click', (e) => {
+      score++;
+      scoreEl.textContent = score;
+
+      if (score > highScore) {
+        highScore = score;
+        document.getElementById('highScore').textContent = highScore;
+        localStorage.setItem('lofiHighScore', highScore);
+      }
+
+      // Create floating snowflake
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = '❄️';
+      flake.style.left = (e.clientX - 12) + 'px';
+      flake.style.top = (e.clientY - 12) + 'px';
+      document.body.appendChild(flake);
+
+      setTimeout(() => flake.remove(), 1200);
+    });
+  </script>
+</body>
+</html>
